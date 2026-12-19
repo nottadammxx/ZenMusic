@@ -36,6 +36,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import com.music.bitchord.ui.theme.NothingRed
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -381,6 +384,12 @@ private fun BottomBarItem(
         label = "tabScale",
     )
     val haptics = rememberHaptics()
+    // The accent: one small red dot over the selected tab, riding the same spring.
+    val dotAlpha by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = glassSpec,
+        label = "tabDot",
+    )
     val tint by animateColorAsState(
         targetValue = if (selected) {
             selectedTint ?: MaterialTheme.colorScheme.primary
@@ -395,6 +404,16 @@ private fun BottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .clip(RoundedCornerShape(percent = 50))
+            .drawBehind {
+                if (dotAlpha > 0f) {
+                    drawCircle(
+                        color = NothingRed,
+                        radius = 2.dp.toPx(),
+                        center = Offset(size.width / 2f, 3.dp.toPx()),
+                        alpha = dotAlpha.coerceIn(0f, 1f),
+                    )
+                }
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

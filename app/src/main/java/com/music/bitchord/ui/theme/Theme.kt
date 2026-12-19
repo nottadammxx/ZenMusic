@@ -1,28 +1,43 @@
 package com.music.bitchord.ui.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppFont
 
-// Apple Music's signature red. No longer the primary accent, but kept for the
-// spots (Replay's rank badge) that want that specific red regardless of theme.
-val AccentRed = Color(0xFFFA2D48)
+/**
+ * ZenMusic's single accent: a signal red in the manner of Nothing OS (an
+ * original value, not taken from any Nothing asset). It is the only saturated
+ * colour the theme adds; everything else is neutral or comes from the wallpaper.
+ */
+val NothingRed = Color(0xFFD71921)
+
+// Kept under its old name for the spots (Replay's rank badge) that want the
+// accent regardless of theme.
+val AccentRed = NothingRed
 
 private val DarkColors = darkColorScheme(
     primary = Color.White,
@@ -34,6 +49,8 @@ private val DarkColors = darkColorScheme(
     surfaceVariant = Color(0xFF1C1C1E),
     onSurfaceVariant = Color(0xFF8E8E93),
     outline = Color(0xFF2C2C2E),
+    tertiary = NothingRed,
+    onTertiary = Color.White,
 )
 
 private val LightColors = lightColorScheme(
@@ -46,7 +63,52 @@ private val LightColors = lightColorScheme(
     surfaceVariant = Color(0xFFF2F2F7),
     onSurfaceVariant = Color(0xFF6E6E73),
     outline = Color(0xFFE5E5EA),
+    tertiary = NothingRed,
+    onTertiary = Color.White,
 )
+
+/**
+ * Colour roles, one language each:
+ *  - Material You: on Android 12+ the wallpaper drives primary, secondary and
+ *    their containers. Below that (minSdk is 26) the static monochrome scheme
+ *    above is used, which is also the Nothing-style fallback.
+ *  - Nothing: backgrounds and surfaces stay neutral black/white, and the one
+ *    red accent sits on `tertiary` on every Android version.
+ */
+@Composable
+private fun zenColorScheme(darkTheme: Boolean): ColorScheme {
+    val base = if (darkTheme) DarkColors else LightColors
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return base
+    val context = LocalContext.current
+    val dynamic = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    return dynamic.copy(
+        background = base.background,
+        onBackground = base.onBackground,
+        surface = base.surface,
+        onSurface = base.onSurface,
+        surfaceVariant = base.surfaceVariant,
+        onSurfaceVariant = base.onSurfaceVariant,
+        outline = base.outline,
+        tertiary = NothingRed,
+        onTertiary = Color.White,
+    )
+}
+
+/** Larger, softer corners for dialogs, cards and sheets (the expressive look). */
+private val ZenShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(36.dp),
+)
+
+/**
+ * Doto, an open-source dot-matrix face (SIL Open Font License, see
+ * licenses/Doto-OFL.txt), cut at Bold with round dots. Used for titles and big
+ * numbers only.
+ */
+val Doto = FontFamily(Font(R.font.doto_bold, FontWeight.W700))
 
 /**
  * SF Pro Display, the face Apple Music itself is set in, drawn one weight
@@ -144,6 +206,21 @@ private val VazirmatnTypography = Typography(
     labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.sp),
 ).withFamily(Vazirmatn)
 
+/**
+ * The default scale with dot-matrix on the big numbers and screen titles.
+ *
+ * Deliberately not touched: headlineLarge, headlineMedium, titleMedium and
+ * labelMedium. The synced-lyrics view is set in those, and its look must stay
+ * exactly as it was.
+ */
+private fun Typography.withDotMatrix() = copy(
+    displayLarge = displayLarge.copy(fontFamily = Doto, fontWeight = FontWeight.W700, letterSpacing = 0.sp),
+    displayMedium = displayMedium.copy(fontFamily = Doto, fontWeight = FontWeight.W700, letterSpacing = 0.sp),
+    displaySmall = displaySmall.copy(fontFamily = Doto, fontWeight = FontWeight.W700, letterSpacing = 0.sp),
+    headlineSmall = headlineSmall.copy(fontFamily = Doto, fontWeight = FontWeight.W700, letterSpacing = 0.sp),
+    titleLarge = titleLarge.copy(fontFamily = Doto, fontWeight = FontWeight.W700, letterSpacing = 0.sp),
+)
+
 /** Applies [family] to every style in the scale, so nothing is left on Roboto. */
 private fun Typography.withFamily(family: FontFamily) = Typography(
     displayLarge = displayLarge.copy(fontFamily = family),
@@ -171,11 +248,12 @@ fun BitChordTheme(
 ) {
     val isPersian = LocalConfiguration.current.locales.get(0)?.language == "fa"
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = zenColorScheme(darkTheme),
+        shapes = ZenShapes,
         typography = when {
             isPersian -> VazirmatnTypography
             font == AppFont.LEGACY -> LegacyTypography
-            else -> BitChordTypography
+            else -> BitChordTypography.withDotMatrix()
         },
         content = content,
     )
