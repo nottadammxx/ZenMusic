@@ -137,6 +137,17 @@ enum class SourceKind(
         rank = 2,
     ),
 
+    /** ZenMusic addition: SoundCloud via its unofficial web API. Opt-in, MP3 only. */
+    SOUNDCLOUD(
+        label = "SoundCloud",
+        detail = "Optional SoundCloud streams (MP3). Uses SoundCloud's unofficial web API, " +
+            "so it can stop working at any time. Catalogue matching can pick remixes.",
+        labels = listOf("Standard", "128kbps"),
+        needsServer = false,
+        canServeLossless = false,
+        rank = 2,
+    ),
+
     /**
      * The source the app was built on, listed here so it always has a fixed
      * place: second, behind the module source. It cannot be removed — see
