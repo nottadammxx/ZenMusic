@@ -69,11 +69,11 @@ private val LightColors = lightColorScheme(
 
 /**
  * Colour roles, one language each:
- *  - Material You: on Android 12+ the wallpaper drives primary, secondary and
- *    their containers. Below that (minSdk is 26) the static monochrome scheme
- *    above is used, which is also the Nothing-style fallback.
- *  - Nothing: backgrounds and surfaces stay neutral black/white, and the one
- *    red accent sits on `tertiary` on every Android version.
+ *  - Material You: on Android 12+ the whole palette follows the wallpaper —
+ *    background and surfaces included, so the app is no longer plain black or
+ *    white but tinted to match. Below that (minSdk is 26) the static monochrome
+ *    scheme above is used, which is also the Nothing-style fallback.
+ *  - Nothing: the one red accent sits on `tertiary` on every Android version.
  */
 @Composable
 private fun zenColorScheme(darkTheme: Boolean): ColorScheme {
@@ -82,13 +82,10 @@ private fun zenColorScheme(darkTheme: Boolean): ColorScheme {
     val context = LocalContext.current
     val dynamic = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     return dynamic.copy(
-        background = base.background,
-        onBackground = base.onBackground,
-        surface = base.surface,
-        onSurface = base.onSurface,
-        surfaceVariant = base.surfaceVariant,
-        onSurfaceVariant = base.onSurfaceVariant,
-        outline = base.outline,
+        // One notch up per layer, so cards and chips still read against the page.
+        surface = dynamic.surfaceContainer,
+        surfaceVariant = dynamic.surfaceContainerHigh,
+        outline = dynamic.outlineVariant,
         tertiary = NothingRed,
         onTertiary = Color.White,
     )
