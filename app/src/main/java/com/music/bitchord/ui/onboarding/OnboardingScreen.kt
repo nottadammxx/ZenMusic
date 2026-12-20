@@ -56,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -114,39 +115,16 @@ fun OnboardingScreen(
         if (signedIn && page == PAGE_CONNECT) onFinish()
     }
 
-    // The mesh never settles on one palette: each crossfade is as long as the
-    // hold, so one runs straight into the next.
-    val palette = cyclingMeshPalette(if (page == PAGE_NAME) WelcomeMeshPalettes else ConnectPalettes)
-
     Box(
         modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(MaterialTheme.colorScheme.background)
             // Swallows every touch the pages don't, so nothing reaches the app
             // laid out underneath — and a tap on the backdrop puts the keyboard
             // away, which is where a thumb goes to dismiss one.
             .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
     ) {
-        MeshGradientBackground(
-            palette = palette,
-            trackKey = page,
-            continuous = true,
-            driftMillis = 6_000,
-            colorFadeMillis = MESH_CYCLE_MILLIS,
-        )
-        // The mesh carries its own light scrim for a player's controls; two
-        // full-width buttons and a paragraph want the foot of it a shade deeper.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.05f),
-                        0.55f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.45f),
-                    ),
-                ),
-        )
+        MaterialYouShapesBackground(page = page)
 
         AnimatedContent(
             targetState = page,
@@ -223,6 +201,7 @@ private fun ColumnScope.NamePage(
                 painter = painterResource(Res.drawable.ic_logo),
                 contentDescription = null,
                 modifier = Modifier.size(width = 46.dp, height = 30.dp),
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
             )
         }
     }
@@ -235,7 +214,7 @@ private fun ColumnScope.NamePage(
         text = stringResource(R.string.onboarding_name_prompt),
         style = MaterialTheme.typography.titleMedium,
         fontSize = 17.sp,
-        color = Color.White.copy(alpha = 0.78f),
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.78f),
         modifier = Modifier.padding(start = 4.dp),
     )
     Spacer(Modifier.height(12.dp))
@@ -244,7 +223,7 @@ private fun ColumnScope.NamePage(
     Text(
         text = stringResource(R.string.onboarding_name_footer),
         style = MaterialTheme.typography.bodyMedium,
-        color = Color.White.copy(alpha = 0.55f),
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
         modifier = Modifier.padding(horizontal = 4.dp),
     )
     Spacer(Modifier.height(28.dp))
@@ -273,7 +252,7 @@ private fun ColumnScope.ConnectPage(
         style = MaterialTheme.typography.bodyLarge,
         fontSize = 17.sp,
         lineHeight = 23.sp,
-        color = Color.White.copy(alpha = 0.72f),
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
     )
 
     Spacer(Modifier.weight(1f))
@@ -309,7 +288,7 @@ private fun Title(text: String) {
             lineHeight = 44.sp,
             letterSpacing = (-1.2).sp,
         ),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.onBackground,
     )
 }
 
@@ -323,14 +302,14 @@ private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: ()
         fontSize = 26.sp,
         lineHeight = 30.sp,
         letterSpacing = (-0.6).sp,
-        color = Color.White,
+        color = MaterialTheme.colorScheme.onBackground,
     )
     Box(
         Modifier
             .fillMaxWidth()
             .height(64.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.14f))
+            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.14f))
             .padding(horizontal = 24.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -338,7 +317,7 @@ private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: ()
             Text(
                 text = stringResource(R.string.onboarding_name_hint),
                 style = style,
-                color = Color.White.copy(alpha = 0.38f),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.38f),
                 maxLines = 1,
             )
         }
@@ -347,7 +326,7 @@ private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: ()
             onValueChange = onValueChange,
             singleLine = true,
             textStyle = style,
-            cursorBrush = SolidColor(Color.White),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
                 autoCorrectEnabled = false,
@@ -386,7 +365,7 @@ private fun PillButton(
                 this.alpha = alpha
             }
             .clip(CircleShape)
-            .background(if (primary) Color.White else Color.White.copy(alpha = 0.16f))
+            .background(if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -405,7 +384,7 @@ private fun PillButton(
             style = MaterialTheme.typography.titleMedium,
             fontSize = 17.sp,
             fontWeight = FontWeight.W700,
-            color = if (primary) Color.Black else Color.White,
+            color = if (primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
             maxLines = 1,
         )
@@ -418,14 +397,14 @@ private fun BackButton(onClick: () -> Unit) {
         Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.16f))
+            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.16f))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = BitChordIcons.ChevronRight,
             contentDescription = stringResource(R.string.onboarding_back),
-            tint = Color.White,
+            tint = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier
                 .size(18.dp)
                 .graphicsLayer { scaleX = -1f },
